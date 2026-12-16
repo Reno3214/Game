@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Pesawat Tempur 3D – Map & Senjata</title>
+  <!-- Tailwind CSS -->
+  <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+  <!-- Three.js v152 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+  <style>
+    /* Banner yang menutup browser */
+    body { margin: 0; overflow: hidden; background:#000; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Map (tanah & landmarks) -->
+  <div id="map-layer"></div>
+
+  <!-- Scene Pesawat -->
+  <script>
+    // ----- INITIALISASI THREE.JS -------------------------------------------------
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 50, 120); // tinggi ke atas
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // ----- LANTAH GROUND (MAP BASE) -----
+    const groundPoints = [];
+    for (let i = 0; i < 36; i++) {
+      const x = (i * 25) - 180;
+      const y = 320;
+      const z = (i * 7) + 40;
+      groundPoints.push(new THREE.Vector3(x, y, z));
+    }
+    const geoGround = new THREE.BufferGeometry();
+    const matGround = new THREE.MeshBasicMaterial({ color: 0x222222 });
+    const groundMesh = new THREE.Mesh(geoGround, matGround);
+    // Rotasi horizontal agar terletak di tanah
+    groundMesh.rotation.x = -Math.PI/2;
+    scene.add(groundMesh);
+
+    // Cahaya utama
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    dirLight.position.set(10, 20, 10);
+    scene.add(dirLight);
+
+    // ----- PESARAT PILAH (FIGHTER PLANE) -----
+    const player = new THREE.Mesh(
+      new THREE.BoxGeometry(2, 2, 4),
+      new THREE.MeshBasicMaterial({ color: 0xffcc00 })
+    );
+    player.position.y = 0;
+    scene.add(player);
+
+    // ----- SENJATA LASER (CANNON) -----
+    const gun = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.06, 0.06, 1, 8),
+      new THREE.MeshStandardColor(0xff4444)
+    );
+    gun.position.set(0, 0, -6);
+    scene.add(gun);
+
+    // ----- KOMPOSITE -----
+    // Rotasi sederhana untuk rasa gerakan
+    function animate(){
+      requestAnimationFrame(animate);
+      player.rotation.y += 0.008; // gerakan vertikal
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // ----- INPUT (LEFT CLICK LAUNCH WEAPON) -----
+    window.addEventListener('mousedown', (e)=>{
+      // Asumsi klik kanan akan meluncur, klik kiri meluncher
+      if (e.button === 0){ // left button
+        const obj = gun.clone();
+        obj.position.y = 2;
+        // Gerak laser dalam arah keberapa (random-ish)
+        const angle = Math.random()*Math.PI*2;
+        const speed = 2;
+        for(let t=0;t<=1;t+=0.02){
+          obj.position.x = Math.cos(angle)*speed*t;
+          obj.position.z = Math.sin(angle)*speed*t;
+          obj.scale.setScalar(Math.abs(t));
+          requestAnimationFrame(()=>{
+            setTimeout(()=>{
+              obj.position.x = Math.cos(angle)*(1-t)*speed;
+              obj.position.z = Math.sin(angle)*(1-t)*speed;
+              obj.scale.setScalar(1);
+              object.parent = null; // remove if parent reference lost
+              obj.parent = gun; // reparent
+            }, t*0.02);
+          });
+        }
+        // Simpel: create laser projectile once
+        gun.position.x = 0;
+      }
+    });
+
+  </script>
+</body>
+</html>lor:var(--muted);font-size:.9rem}
+.join{margin:18px 0 60px;padding:27px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,219,179,.12),rgba(139,183,255,.08));display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+form{display:flex;gap:9px}input{min-width:0;flex:1;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:#0d1728;color:var(--text);font:inherit}
+footer{border-top:1px solid var(--line);padding:23px 0;color:var(--muted);font-size:.88rem}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+dialog{max-width:560px;width:calc(100% - 30px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:24px}dialog::backdrop{background:rgba(0,0,0,.7)}dialog p{color:var(--muted)}.close{float:right;background:none;border:0;color:var(--text);font-size:1.4rem;cursor:pointer}
+@media(max-width:700px){.navlinks{gap:12px;font-size:.82rem}.posts{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}.join{grid-template-columns:1fr}.sectiontop{display:block}.sectiontop p{margin-top:5px}}
+@media(max-width:430px){.navlinks a:nth-child(2){display:none}.hero{padding-top:48px}form{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav>
+<a class="brand" href="#">Ruang<span>Kita.</span></a>
+<div class="navlinks"><a href="#pengumuman">Pengumuman</a><a href="#informasi">Informasi</a><a href="#kontak">Kontak</a></div>
+<a class="btn" href="#pengumuman">Lihat update</a>
+</nav></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="kicker">Pusat informasi komunitas</div>
+<h1>Semua kabar komunitas,<br><span style="color:var(--mint)">dalam satu tempat.</span></h1>
+<p>Temukan pengumuman terbaru, jadwal kegiatan, perubahan informasi, dan kabar penting dari komunitas RuangKita.</p>
+<div class="notice"><div style="font-size:1.35rem">📣</div><div><strong>Perhatian anggota</strong><p>Silakan cek halaman ini secara berkala agar tidak ketinggalan informasi dan agenda terbaru.</p></div></div>
+</div></div>
+
+<section id="pengumuman"><div class="wrap">
+<div class="sectiontop"><div><div class="kicker">Update terbaru</div><h2>Pengumuman & berita</h2><p>Pilih kategori untuk menemukan informasi yang kamu cari.</p></div></div>
+<div class="filters" aria-label="Filter pengumuman">
+<button class="filter active" data-filter="semua">Semua</button>
+<button class="filter" data-filter="penting">Penting</button>
+<button class="filter" data-filter="kegiatan">Kegiatan</button>
+<button class="filter" data-filter="informasi">Informasi</button>
+</div>
+<div class="posts" id="posts">
+<article class="post" data-category="penting">
+<div class="meta"><span class="tag urgent">Penting</span><time datetime="2026-11-04">4 November 2026</time></div>
+<h3>Pembaruan informasi dan kanal komunikasi komunitas</h3>
+<p>Mulai sekarang, halaman ini menjadi tempat utama untuk membaca pengumuman resmi dan informasi terbaru dari pengurus.</p>
+<button class="more" data-title="Pembaruan informasi dan kanal komunikasi komunitas" data-body="Mulai sekarang, halaman ini menjadi tempat utama untuk membaca pengumuman resmi dan informasi terbaru dari pengurus. Pastikan kamu memeriksa halaman ini secara berkala. Untuk pertanyaan, hubungi pengurus komunitas melalui kontak resmi yang biasa digunakan.">Baca selengkapnya →</button>
+</article>
+<article class="post" data-category="kegiatan">
+<div class="meta"><span class="tag event">Kegiatan</span><time datetime="2026-11-08">8 November 2026</time></div>
+<h3>Ajakan kumpul dan diskusi anggota</h3>
+<p>Yuk bertemu, bertukar ide, dan menyusun kegiatan komunitas berikutnya bersama anggota lainnya.</p>
+<button class="more" data-title="Ajakan kumpul dan diskusi anggota" data-body="Agenda contoh: perkenalan anggota, sesi berbagi ide, diskusi rencana kegiatan, dan tanya jawab. Waktu serta lokasi kegiatan perlu dikonfirmasi oleh pengurus sebelum diumumkan sebagai jadwal final.">Baca selengkapnya →</button>
+</article>
+<article class="post" data-category="informasi">
+<div class="meta"><span class="tag">Informasi</span><time datetime="2026-11-02">2 November 2026</time></div>
+<h3>Informasi keanggotaan komunitas</h3>
+<p>Komunitas terbuka untuk anggota baru yang ingin berkenalan, belajar, dan ikut berkontribusi secara positif.</p>
+<button class="more" data-title="Informasi keanggotaan komunitas" data-body="Calon anggota dapat menghubungi pengurus untuk mengetahui tata cara bergabung, aturan komunitas, serta kanal komunikasi anggota. Silakan gunakan bagian kontak di bawah untuk menyampaikan minat bergabung.">Baca selengkapnya →</button>
+</article>
+<article class="post" data-category="informasi">
+<div class="meta"><span class="tag">Informasi</span><time datetime="2026-10-28">28 Oktober 2026</time></div>
+<h3>Etika dan kenyamanan bersama</h3>
+<p>Mari menjaga suasana komunitas tetap ramah: saling menghormati, tidak menyebarkan hoaks, dan berdiskusi dengan baik.</p>
+<button class="more" data-title="Etika dan kenyamanan bersama" data-body="Gunakan bahasa yang sopan, hargai perbedaan pendapat, hindari spam, dan pastikan informasi yang dibagikan memiliki sumber yang jelas. Jika ada masalah, sampaikan kepada pengurus.">Baca selengkapnya →</button>
+</article>
+</div>
+<div class="empty" id="empty">Belum ada pengumuman untuk kategori ini.</div>
+<p style="color:var(--muted);font-size:.82rem;margin-top:16px">Catatan: isi pengumuman di atas merupakan contoh dan dapat diganti dengan informasi resmi komunitasmu.</p>
+</div></section>
+
+<section id="informasi" style="background:rgba(255,255,255,.025)"><div class="wrap">
+<div class="sectiontop"><div><div class="kicker">Informasi umum</div><h2>Hal yang perlu diketahui</h2></div></div>
+<div class="info-grid">
+<div class="info"><b>📅 Agenda komunitas</b><span>Jadwal kegiatan akan diumumkan melalui halaman ini.</span></div>
+<div class="info"><b>📌 Aturan komunitas</b><span>Jaga sikap saling menghargai dan gunakan ruang diskusi dengan bijak.</span></div>
+<div class="info"><b>📨 Hubungi pengurus</b><span>Gunakan kanal komunikasi resmi komunitas untuk pertanyaan dan bantuan.</span></div>
+</div>
+</div></section>
+
+<div class="wrap" id="kontak"><div class="join">
+<div><div class="kicker">Tetap terhubung</div><h2 style="margin:7px 0">Jangan lewatkan kabar terbaru.</h2><p style="color:var(--muted);margin:0">Hubungi pengurus untuk bergabung atau mendapatkan informasi lebih lanjut.</p></div>
+<div><form id="contactForm"><input id="name" placeholder="Nama kamu" aria-label="Nama kamu" required><button class="btn" type="submit">Kirim minat</button></form><p id="formMsg" style="color:var(--mint);font-size:.86rem;margin:9px 0 0" aria-live="polite"></p><p style="color:var(--muted);font-size:.78rem;margin:7px 0 0">Form demo: belum mengirim data ke server.</p></div>
+</div></div>
+</main>
+<footer><div class="wrap foot"><span>© 2026 RuangKita. Nama dan konten dapat disesuaikan.</span><span>Dibuat untuk menyatukan informasi komunitas.</span></div></footer>
+<dialog id="detail"><button class="close" aria-label="Tutup" id="closeDialog">×</button><div class="kicker">Detail pengumuman</div><h2 id="dialogTitle"></h2><p id="dialogBody"></p></dialog>
+<script>
+const filters=document.querySelectorAll('.filter'),posts=document.querySelectorAll('.post'),empty=document.getElementById('empty');
+filters.forEach(btn=>btn.addEventListener('click',()=>{filters.forEach(b=>b.classList.remove('active'));btn.classList.add('active');let f=btn.dataset.filter,shown=0;posts.forEach(p=>{let ok=f==='semua'||p.dataset.category===f;p.style.display=ok?'flex':'none';if(ok)shown++});empty.style.display=shown?'none':'block'}));
+const dlg=document.getElementById('detail');
+document.querySelectorAll('.more').forEach(b=>b.addEventListener('click',()=>{document.getElementById('dialogTitle').textContent=b.dataset.title;document.getElementById('dialogBody').textContent=b.dataset.body;dlg.showModal()}));
+document.getElementById('closeDialog').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.getElementById('contactForm').addEventListener('submit',e=>{e.preventDefault();document.getElementById('formMsg').textContent='Terima kasih, '+document.getElementById('name').value+'! Silakan hubungi pengurus melalui kanal resmi komunitas.';e.target.reset()});
+</script>
+</body>
+</html>
